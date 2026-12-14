@@ -2,11 +2,15 @@
   "manifest_version": 3,
   "name": "Puente Empaque Microsoft Forms",
   "version": "1.1",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
   "host_permissions": [
     "https://forms.cloud.microsoft/*",
     "https://forms.office.com/*",
-    "http://127.0.0.1:8766/*"
+    "http://127.0.0.1:8766/*",
+    "http://127.0.0.1:8765/*"
   ],
   "content_scripts": [
     {
@@ -14,7 +18,10 @@
         "https://forms.cloud.microsoft/*",
         "https://forms.office.com/*"
       ],
-      "js": ["datos.js", "content.js"],
+      "js": [
+        "datos.js",
+        "content.js"
+      ],
       "all_frames": true,
       "run_at": "document_idle"
     }
