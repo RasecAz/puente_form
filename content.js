@@ -27,7 +27,7 @@
   let ordenBloqueada = "";
   let temporizadorRafaga = null;
   let temporizadorReinicio = null;
-  let ultimaConfirmacionVista = null;
+  let ultimaConfirmacionVista = 0;
 
   function limpiar(txt) {
     return (txt || "")
@@ -281,10 +281,6 @@
       const info = await resp.json();
       const confirmacion = info.ultima_confirmacion;
       if (!confirmacion) return;
-      if (ultimaConfirmacionVista === null) {
-        ultimaConfirmacionVista = Number(confirmacion.id);
-        return;
-      }
       if (Number(confirmacion.id) <= ultimaConfirmacionVista) return;
       ultimaConfirmacionVista = Number(confirmacion.id);
       llenarTexto("peso estiba", confirmacion.peso_neto);
