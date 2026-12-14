@@ -7,8 +7,8 @@
   const ORDER_EXTRACT_REGEX = /ORVJCOL[A-Z0-9-]+/;
 
   const TECLAS_TARA = {
-    F1: 17,
-    F2: 18,
+    F1: 18,
+    F2: 17,
     F3: 20,
     F4: 27,
     F5: 29,
