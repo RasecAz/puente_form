@@ -7,8 +7,8 @@
   const ORDER_EXTRACT_REGEX = /ORVJCOL[A-Z0-9-]+/;
 
   const TECLAS_TARA = {
-    F1: 17,
-    F2: 18,
+    F1: 18,
+    F2: 17,
     F3: 20,
     F4: 27,
     F5: 29,
@@ -27,6 +27,7 @@
   let ordenBloqueada = "";
   let temporizadorRafaga = null;
   let temporizadorReinicio = null;
+  let ultimaConfirmacionVista = 0;
 
   function limpiar(txt) {
     return (txt || "")
@@ -271,29 +272,22 @@
     }
   }
 
-  async function aplicarTaraYBascua(tecla) {
-    const taraLocal = TECLAS_TARA[tecla];
-    if (taraLocal === undefined || aplicandoPeso) return;
-
+  async function revisarConfirmacionBascula() {
+    if (aplicandoPeso) return;
     aplicandoPeso = true;
     try {
-      const resp = await fetch(`${BASCULA_URL}/lectura?tecla=${encodeURIComponent(tecla)}`, {
-        method: "GET",
-      });
+      const resp = await fetch(`${BASCULA_URL}/lectura`, { method: "GET" });
       if (!resp.ok) return;
-
-      const infoPeso = await resp.json();
-      const bruto = Number(infoPeso.peso_bruto ?? infoPeso.pesoBruto ?? 0);
-      const tara = Number(infoPeso.tara_kg ?? infoPeso.taraKg ?? taraLocal);
-      const pesoNeto =
-        typeof infoPeso.peso_neto === "number"
-          ? infoPeso.peso_neto
-          : Math.max(0, bruto - tara);
-
-      llenarTexto("peso estiba", pesoNeto);
-      mostrarCertificacionResta(tecla, bruto, tara, pesoNeto);
+      const info = await resp.json();
+      const confirmacion = info.ultima_confirmacion;
+      if (!confirmacion) return;
+      if (Number(confirmacion.id) <= ultimaConfirmacionVista) return;
+      ultimaConfirmacionVista = Number(confirmacion.id);
+      llenarTexto("peso estiba", confirmacion.peso_neto);
+      const detalle = (confirmacion.taras || []).map(x => `${x.tecla} (${x.tara_kg} kg)`).join(" + ");
+      mostrarCertificacionResta(detalle, confirmacion.peso_bruto, confirmacion.tara_total, confirmacion.peso_neto);
     } catch (_) {
-      // Si el sistema de báscula no está abierto, no rompe el formulario
+      // El tablero puede estar cerrado; se reintentará en el siguiente ciclo.
     } finally {
       aplicandoPeso = false;
     }
@@ -337,19 +331,6 @@
   document.addEventListener(
     "keydown",
     (e) => {
-      const teclaDirecta = TECLAS_TARA[e.key] !== undefined ? e.key : null;
-      const teclaAlt =
-        e.altKey && !e.ctrlKey && !e.metaKey ? ATALAJOS_ALT_TARA[e.key] : null;
-      const teclaFinal = teclaDirecta || teclaAlt;
-
-      if (teclaFinal) {
-        e.preventDefault();
-        e.stopPropagation();
-        console.log("[BASCULA] Tecla capturada:", teclaFinal);
-        aplicarTaraYBascua(teclaFinal);
-        return;
-      }
-
       const activo = document.activeElement;
       const inputOrden = obtenerInputOrden();
       if (!inputOrden || activo !== inputOrden) return;
@@ -376,5 +357,7 @@
 
   window.addEventListener("load", () => {
     programarReenfoqueTrasReinicio();
+    revisarConfirmacionBascula();
+    setInterval(revisarConfirmacionBascula, 900);
   });
 })();

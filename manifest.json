@@ -5,7 +5,8 @@
   "permissions": ["activeTab", "scripting"],
   "host_permissions": [
     "https://forms.cloud.microsoft/*",
-    "https://forms.office.com/*"
+    "https://forms.office.com/*",
+    "http://127.0.0.1:8766/*"
   ],
   "content_scripts": [
     {
